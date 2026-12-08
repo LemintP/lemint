@@ -4,427 +4,1063 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lemint</title>
+    <meta name="description" content="Lemint — music · vocaloid · piano. 楽曲一覧・歌詞・各種リンク">
+    <meta property="og:title" content="Lemint">
+    <meta property="og:description" content="music · vocaloid · piano">
+    <meta property="og:type" content="website">
     <link rel="icon" href="icon_trs.webp?v=3" type="image/webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* ==============================
-           ベーススタイル・背景固定
-           ============================== */
+        :root {
+            --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, serif;
+
+            --bg-page: #0b0c0f;
+            --bg-surface: #0f1116;
+            --bg-surface-hover: #14171f;
+            --bg-input: #13151b;
+            --text-primary: #f4f5f7;
+            --text-secondary: #c4cad4;
+            --text-muted: #9299a6;
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --border-faint: rgba(255, 255, 255, 0.1);
+            --border-strong: rgba(255, 255, 255, 0.34);
+            --accent-crimson: #c93b37;
+            --accent-crimson-hover: #dc4945;
+
+            --text-heading: 1.375rem;
+            --text-body: 0.9375rem;
+            --text-sm: 0.8125rem;
+
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
-            color: #333;
-            background-image: url('background.webp');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            background-color: #f5f5f5;
-            line-height: 1.6;
+            font-family: var(--font-mincho);
+            font-size: var(--text-body);
+            line-height: 1.65;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            overflow-x: hidden;
         }
 
-        .overlay {
-            background-color: rgba(255, 255, 255, 0.5);
-            min-height: 100vh;
-            padding-top: 100px; 
-            padding-bottom: 60px;
+        body.modal-open {
+            overflow: hidden;
         }
 
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 20px;
+        a {
+            color: inherit;
         }
+
+        button, input, select {
+            font-family: inherit;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .dot-nico { background-color: #828b9c; }
+        .dot-yt { background-color: #dc3f3f; }
+        .dot-piapro { background-color: #d74973; }
+        .dot-twitter { background-color: #3797e0; }
+        .dot-drive { background-color: #4a88f2; }
 
         /* ==============================
-           ヘッダー
+           Scroll-Revealed Compact Fixed Bar
            ============================== */
-        header {
+        .sticky-header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            height: 70px;
-            background-color: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(5px);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            z-index: 1000;
+            height: 58px;
+            z-index: 200;
+            background-color: rgba(11, 12, 15, 0.92);
+            border-bottom: 1px solid var(--border-subtle);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(-100%);
+            pointer-events: none;
+            transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
         }
 
-        .header-inner {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 20px;
+        .sticky-header.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .sticky-inner {
+            max-width: 1060px;
             height: 100%;
+            margin: 0 auto;
+            padding: 0 24px;
             display: flex;
             align-items: center;
-            box-sizing: border-box;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        .header-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-right: 15px;
-            border: 1px solid #eaeaea;
-        }
-
-        .header-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            margin-right: auto;
-        }
-
-        nav button {
-            background: none;
-            border: none;
-            font-size: 1rem;
-            font-family: inherit;
-            font-weight: 500;
-            margin-left: 20px;
-            cursor: pointer;
-            color: #777;
-            padding: 5px 0;
-            transition: color 0.3s;
-            position: relative;
-        }
-
-        nav button:hover {
-            color: #111;
-        }
-
-        nav button::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background-color: #111;
-            transition: width 0.3s ease, left 0.3s ease;
-        }
-
-        nav button.active {
-            color: #111;
-            font-weight: 700;
-        }
-
-        nav button.active::after {
-            width: 100%;
-            left: 0;
-        }
-
-        /* ==============================
-           ページセクション
-           ============================== */
-        .page-section {
-            display: none;
-            animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(15px);
-        }
-
-        .page-section.active {
-            display: block;
-        }
-
-        @keyframes fadeUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            margin-bottom: 30px;
-            color: #222;
-            text-align: center;
-        }
-
-        /* ==============================
-           プロフィール
-           ============================== */
-        .profile-box {
-            background: #fff;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
-            max-width: 500px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .profile-box p {
-            margin-bottom: 20px;
-            color: #555;
-            line-height: 1.8;
-        }
-
-        .profile-box h3 {
-            margin-top: 50px; 
-            margin-bottom: 20px;
-        }
-
-        .sns-links {
-            margin: 0 auto; 
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-width: 320px;
-        }
-
-        .sns-links a {
-            display: block;
-            padding: 12px 20px;
-            text-align: center;
-            color: #fff;
+        .sticky-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            letter-spacing: 0.05em;
-            transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
-            line-height: 1.4;
-        }
-
-        .sns-links a:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-
-        /* ==============================
-           楽曲リスト (Gridレイアウト)
-           ============================== */
-        .controls {
-            display: flex;
-            justify-content: flex-end; 
-            margin-bottom: 25px;
-        }
-
-        .controls select {
-            padding: 8px 16px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            background-color: #fff;
-            color: #333;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        
-        .controls select:focus {
-            border-color: #999;
-        }
-
-        .song-list {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-            align-items: start; 
-        }
-
-        .song-card {
-            display: flex;
-            flex-direction: column; 
-            background: #fff;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .song-card:hover {
-            transform: translateY(-4px); 
-            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
-        }
-
-        .song-thumb {
-            width: 100%; 
             flex-shrink: 0;
         }
 
-        .song-thumb img {
+        .sticky-icon {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .sticky-wordmark {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1;
+            color: var(--text-primary);
+        }
+
+        .sticky-nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .sticky-nav a {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding-bottom: 2px;
+            border-bottom: 1px solid transparent;
+            transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+        }
+
+        .sticky-nav a:hover {
+            color: #ffffff;
+            border-bottom-color: var(--accent-crimson);
+        }
+
+        /* ==============================
+           Hero & Centered Header
+           ============================== */
+        .mono-hero {
+            position: relative;
+            padding: 30px 24px 52px;
+            border-bottom: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .mono-hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('background.webp');
+            background-size: cover;
+            background-position: center 40%;
+            background-repeat: no-repeat;
+            filter: grayscale(100%) contrast(1.1);
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .mono-hero-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(11, 12, 15, 0.32) 0%, #0b0c0f 100%);
+            pointer-events: none;
+        }
+
+        .mono-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+
+        .hero-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .hero-icon {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .hero-title {
+            margin: 0 0 10px 0;
+            font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.1em;
+            color: var(--text-primary);
+        }
+
+        .hero-nav {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+        }
+
+        .hero-nav a {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding-bottom: 3px;
+            border-bottom: 1px solid transparent;
+            transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+        }
+
+        .hero-nav a:hover {
+            color: #ffffff;
+            border-bottom-color: var(--accent-crimson);
+        }
+
+        /* ==============================
+           Latest Release Theater
+           ============================== */
+        .mono-theater {
+            max-width: 740px;
+            margin: 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background-color: #0e1015;
+        }
+
+        .mono-theater-frame {
             width: 100%;
-            height: auto; 
-            aspect-ratio: 16 / 9; 
+            aspect-ratio: 16 / 9;
+            background-color: #050608;
+            overflow: hidden;
+        }
+
+        .mono-theater-frame img {
+            width: 100%;
+            height: 100%;
             object-fit: cover;
             display: block;
         }
 
-        .song-info {
-            padding: 20px 25px; 
-            flex-grow: 1; 
+        .mono-theater-bar {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border-subtle);
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .song-title {
-            margin: 0 0 15px 0;
-            font-size: 1.35rem;
+        .mono-theater-label {
+            margin: 0 0 4px 0;
+            font-size: var(--text-sm);
+            color: var(--accent-crimson);
+            font-weight: 600;
+        }
+
+        .mono-theater-title {
+            margin: 0 0 4px 0;
+            font-size: clamp(1.25rem, 2vw, 1.45rem);
             font-weight: 700;
-            color: #111;
-            line-height: 1.4;
+            line-height: 1.35;
         }
 
-        .song-details {
-            border-collapse: collapse;
-            margin: 0 0 15px 0;
-            width: 100%;
+        .mono-theater-date {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.45;
         }
 
-        .song-details th {
-            width: 75px; 
-            color: #888;
-            font-size: 0.85rem;
-            font-weight: 500;
-            text-align: left;
-            vertical-align: baseline; 
-            padding: 0 15px 6px 0;
-            white-space: nowrap;
-            text-transform: uppercase; 
-            letter-spacing: 0.05em;
+        .mono-theater-vocal {
+            margin: 2px 0 0 0;
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            line-height: 1.45;
         }
 
-        .song-details td {
-            color: #444;
-            font-size: 0.9rem;
-            text-align: left;
-            vertical-align: baseline; 
-            padding: 0 0 6px 0;
-            font-weight: 500;
+        .mono-theater-credit {
+            margin: 2px 0 0 0;
+            font-size: var(--text-sm);
+            color: #7d8492;
+            line-height: 1.45;
         }
 
-        /* 歌詞アコーディオン */
-        .song-lyrics-details {
-            margin-bottom: 15px;
-        }
-
-        .song-lyrics-details summary {
-            font-size: 0.85rem;
-            color: #555;
-            cursor: pointer;
-            user-select: none;
-            font-weight: 700;
-            outline: none;
-            display: inline-block;
-            background: #f4f4f4;
-            padding: 6px 16px;
-            border-radius: 20px;
-            transition: background 0.2s, color 0.2s;
-            letter-spacing: 0.05em;
-        }
-
-        .song-lyrics-details summary:hover {
-            background: #e4e4e4;
-            color: #111;
-        }
-
-        .song-lyrics-content {
-            margin-top: 15px;
-            padding: 15px 20px;
-            background: #fafafa;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            color: #555;
-            border: 1px solid #eee;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        .song-links {
-            margin-top: auto; 
-            padding-top: 15px;
+        .mono-theater-actions {
             display: flex;
-            gap: 10px;
-            flex-wrap: wrap; 
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
         }
 
-        .song-links a {
+        .mono-platform-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mono-platform-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.8rem;
-            font-weight: 700;
-            padding: 6px 14px;
-            border-radius: 4px;
-            color: white;
-            letter-spacing: 0.02em;
-            transition: opacity 0.2s, transform 0.2s;
+            transition: color 180ms var(--ease-out);
         }
 
-        .song-links a:hover {
-            opacity: 0.85;
-            transform: translateY(-2px);
+        .mono-platform-link:hover {
+            color: #ffffff;
+        }
+
+        .mono-btn-crimson {
+            appearance: none;
+            border: 1px solid var(--accent-crimson);
+            background-color: var(--accent-crimson);
+            color: #ffffff;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            padding: 9px 20px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+        }
+
+        .mono-btn-crimson:hover {
+            background-color: var(--accent-crimson-hover);
+            border-color: var(--accent-crimson-hover);
         }
 
         /* ==============================
-           リンクボタン共通カラー設定
+           Songs Section
            ============================== */
-        .link-twitter { background: #1DA1F2; }
-        .link-nico { background: #252525; }
-        .link-yt { background: #FF0000; }
-        .link-piapro { background: #D74973; }
-        .link-drive { background: #4285F4; }
+        .mono-section {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 68px 24px;
+            scroll-margin-top: 76px;
+        }
 
-        @media (max-width: 768px) {
-            .song-list { grid-template-columns: 1fr; }
-            .sns-links { max-width: 100%; }
+        .mono-section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .mono-h2 {
+            margin: 0;
+            font-size: var(--text-heading);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .mono-count {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mono-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 16px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .mono-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            max-width: 100%;
+            scrollbar-width: none;
+        }
+
+        .mono-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mono-tab {
+            position: relative;
+            appearance: none;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            padding: 7px 11px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 180ms var(--ease-out);
+        }
+
+        .mono-tab:hover {
+            color: #ffffff;
+        }
+
+        .mono-tab[aria-selected="true"] {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .mono-tab[aria-selected="true"]::after {
+            content: "";
+            position: absolute;
+            left: 11px;
+            right: 11px;
+            bottom: 0;
+            height: 2px;
+            background-color: var(--accent-crimson);
+        }
+
+        .mono-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mono-input,
+        .mono-select {
+            height: 36px;
+            padding: 0 11px;
+            font-size: var(--text-sm);
+            color: var(--text-primary);
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 0;
+            outline: none;
+            transition: border-color 180ms var(--ease-out);
+        }
+
+        .mono-input {
+            width: 210px;
+        }
+
+        .mono-input::placeholder {
+            color: #7c8391;
+        }
+
+        .mono-input:focus,
+        .mono-select:focus {
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .mono-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 32px;
+            align-items: stretch;
+        }
+
+        .mono-card {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+        }
+
+        .mono-card:hover {
+            border-color: var(--border-strong);
+            background-color: var(--bg-surface-hover);
+            transform: translateY(-2px);
+        }
+
+        .mono-card-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #050608;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-faint);
+        }
+
+        .mono-card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 280ms var(--ease-out);
+        }
+
+        .mono-card:hover .mono-card-thumb img {
+            transform: scale(1.02);
+        }
+
+        .mono-card-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 18px 20px;
+        }
+
+        .mono-card-meta-block {
+            flex: 1;
+            padding-bottom: 16px;
+        }
+
+        .mono-card-title {
+            margin: 0 0 6px 0;
+            font-size: var(--text-body);
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .mono-card-date {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.45;
+        }
+
+        .mono-card-vocal {
+            margin: 2px 0 0 0;
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .mono-card-credit {
+            margin: 2px 0 0 0;
+            font-size: var(--text-sm);
+            color: #7d8492;
+            line-height: 1.45;
+        }
+
+        .mono-card-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-faint);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mono-lyrics-btn {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+        }
+
+        .mono-lyrics-btn:hover {
+            border-color: var(--accent-crimson);
+            color: #ff6e6a;
+        }
+
+        .empty-box {
+            grid-column: 1 / -1;
+            padding: 52px 20px;
+            text-align: center;
+            border: 1px dashed rgba(255, 255, 255, 0.22);
+            color: var(--text-secondary);
+        }
+
+        .empty-reset-btn {
+            margin-top: 14px;
+            appearance: none;
+            border: 1px solid var(--border-strong);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            padding: 7px 16px;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        /* ==============================
+           Bottom Profile Monograph
+           ============================== */
+        .mono-profile {
+            border-top: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .mono-profile-inner {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .mono-profile-char {
+            width: 116px;
+            height: 116px;
+            object-fit: contain;
+            margin: 0 auto 14px;
+            display: block;
+        }
+
+        .profile-artist {
+            margin: 12px 0 4px 0;
+            font-size: var(--text-body);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+        }
+
+        .profile-genre {
+            margin: 0 0 4px 0;
+            font-size: var(--text-body);
+            color: var(--text-secondary);
+        }
+
+        .profile-period {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mono-profile-links {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-subtle);
+            text-align: left;
+        }
+
+        .mono-profile-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 4px;
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: border-color 180ms var(--ease-out);
+        }
+
+        .mono-profile-row:hover {
+            border-bottom-color: var(--accent-crimson);
+        }
+
+        .mono-profile-row-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .mono-profile-row-name {
+            font-size: var(--text-body);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .mono-profile-row-sub {
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+        }
+
+        .mono-profile-arrow {
+            color: var(--text-muted);
+            transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
+        }
+
+        .mono-profile-row:hover .mono-profile-arrow {
+            transform: translateX(4px);
+            color: var(--text-primary);
+        }
+
+        /* ==============================
+           Footer
+           ============================== */
+        .mono-footer {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 26px 24px 40px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+        }
+
+        /* ==============================
+           Lyrics Modal
+           ============================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(6, 7, 10, 0.78);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 200ms var(--ease-out), visibility 200ms var(--ease-out);
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 640px;
+            max-height: min(88vh, 760px);
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 0;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            transform: translateY(10px);
+            transition: transform 200ms var(--ease-out);
+        }
+
+        .modal-backdrop.open .modal-dialog {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .modal-thumb {
+            width: 104px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            flex-shrink: 0;
+            background-color: #050608;
+        }
+
+        .modal-title-group {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modal-song-title {
+            margin: 0 0 4px 0;
+            font-size: var(--text-heading);
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .modal-song-meta {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .modal-close {
+            appearance: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+        }
+
+        .modal-close:hover {
+            border-color: var(--accent-crimson);
+            color: #ffffff;
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 24px;
+        }
+
+        .lyrics-text {
+            margin: 0;
+            max-width: 52ch;
+            font-size: var(--text-body);
+            line-height: 2.0;
+            white-space: pre-wrap;
+        }
+
+        .lyrics-error {
+            color: #f08080;
+            font-size: var(--text-sm);
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .copy-lyrics-btn {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out), opacity 180ms var(--ease-out);
+        }
+
+        .copy-lyrics-btn:hover:not(:disabled) {
+            border-color: var(--accent-crimson);
+            color: #ffffff;
+        }
+
+        .copy-lyrics-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* ==============================
+           Responsive
+           ============================== */
+        @media (max-width: 760px) {
+            .mono-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .mono-tools {
+                width: 100%;
+            }
+
+            .mono-input {
+                flex: 1;
+                width: auto;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sticky-inner {
+                padding: 0 16px;
+            }
+
+            .sticky-nav {
+                gap: 16px;
+            }
+
+            .mono-hero {
+                padding: 26px 16px 40px;
+            }
+
+            .mono-section {
+                padding: 48px 16px;
+            }
+
+            .mono-theater-bar {
+                padding: 16px;
+            }
+
+            .mono-footer {
+                padding: 22px 16px 34px;
+            }
+
+            .modal-thumb {
+                width: 82px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
-<body>
+<body id="top">
 
-    <header>
-        <div class="header-inner">
-            <img src="icon.webp" alt="Icon" class="header-icon" width="44" height="44" decoding="async">
-            <div class="header-title">Lemint</div>
-            <nav>
-                <button onclick="switchTab('profile')" id="tab-profile" class="active">Profile</button>
-                <button onclick="switchTab('songs')" id="tab-songs">Songs</button>
+    <header class="sticky-header" id="sticky-header" aria-hidden="true">
+        <div class="sticky-inner">
+            <a href="#top" class="sticky-brand">
+                <img src="icon_trs.webp" alt="Lemint" class="sticky-icon" width="28" height="28" decoding="async">
+                <span class="sticky-wordmark">Lemint</span>
+            </a>
+            <nav class="sticky-nav" aria-label="Scroll navigation">
+                <a href="#songs">Songs</a>
+                <a href="#profile">Profile</a>
             </nav>
         </div>
     </header>
 
-    <div class="overlay">
-        <div class="container">
+    <section class="mono-hero">
+        <div class="mono-hero-bg"></div>
+        <div class="mono-hero-scrim"></div>
 
-            <main id="page-profile" class="page-section active">
-                <h2>Profile</h2>
-                <div class="profile-box">
-                    <p>Lemint</p>
-                    <p>music<br>vocaloid</p>
-                    <p>2021.11.06 – Present</p>
-                    
-                    <h3>Links</h3>
-                    <div class="sns-links">
-                        <a href="https://twitter.com/le_M_int" target="_blank" class="link-twitter">Twitter</a>
-                        <a href="https://www.nicovideo.jp/user/121636330" target="_blank" class="link-nico">niconico</a>
-                        <a href="https://www.youtube.com/channel/UCHJbC0yAotni47fFwrexqdQ" target="_blank" class="link-yt">YouTube</a>
-                        <a href="https://piapro.jp/Lemintp" target="_blank" class="link-piapro">piapro</a>
-                        <a href="https://drive.google.com/drive/folders/10OUgz1UeEsZzzGrgGAmss7dl6GxdIE2n" target="_blank" class="link-drive">Sound Library<br>(Google Drive)</a>
-                    </div>
-                </div>
-            </main>
+        <div class="mono-container">
+            <header class="hero-header" id="hero-header">
+                <img src="icon_trs.webp" alt="Lemint" class="hero-icon" width="38" height="38" decoding="async">
+                <h1 class="hero-title">Lemint</h1>
+                <nav class="hero-nav" aria-label="Main navigation">
+                    <a href="#songs">Songs</a>
+                    <a href="#profile">Profile</a>
+                </nav>
+            </header>
 
-            <main id="page-songs" class="page-section">
-                <h2>Songs</h2>
-                <div class="controls">
-                    <select id="sort-select" onchange="sortAndRenderSongs()">
+            <article class="mono-theater" id="mono-theater"></article>
+        </div>
+    </section>
+
+    <main>
+        <section class="mono-section" id="songs">
+            <div class="mono-section-head">
+                <h2 class="mono-h2">Songs</h2>
+                <p class="mono-count" id="songs-count">19 works</p>
+            </div>
+
+            <div class="mono-controls">
+                <div class="mono-tabs" id="vocal-tabs" role="tablist" aria-label="Filter by vocal"></div>
+                <div class="mono-tools">
+                    <input type="search" id="search-input" class="mono-input" placeholder="タイトル・ボーカル検索..." aria-label="楽曲を検索">
+                    <select id="sort-select" class="mono-select" aria-label="並び替え">
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                     </select>
                 </div>
-                <div id="song-list-container" class="song-list"></div>
-            </main>
+            </div>
 
+            <div class="mono-grid" id="song-grid"></div>
+        </section>
+
+        <section class="mono-section mono-profile" id="profile">
+            <div class="mono-profile-inner">
+                <img src="icon_trs.webp" alt="Lemint character" class="mono-profile-char" width="116" height="116" decoding="async">
+                <h2 class="mono-h2">Profile</h2>
+                <p class="profile-artist">Lemint</p>
+                <p class="profile-genre">music · vocaloid · piano</p>
+                <p class="profile-period">2021.11.06 – Present</p>
+
+                <div class="mono-profile-links">
+                    <a href="https://twitter.com/le_M_int" target="_blank" rel="noopener noreferrer" class="mono-profile-row">
+                        <span class="mono-profile-row-left">
+                            <span class="dot dot-twitter"></span>
+                            <span class="mono-profile-row-name">Twitter</span>
+                            <span class="mono-profile-row-sub">@le_M_int</span>
+                        </span>
+                        <span class="mono-profile-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a href="https://www.nicovideo.jp/user/121636330" target="_blank" rel="noopener noreferrer" class="mono-profile-row">
+                        <span class="mono-profile-row-left">
+                            <span class="dot dot-nico"></span>
+                            <span class="mono-profile-row-name">niconico</span>
+                            <span class="mono-profile-row-sub">user/121636330</span>
+                        </span>
+                        <span class="mono-profile-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a href="https://www.youtube.com/channel/UCHJbC0yAotni47fFwrexqdQ" target="_blank" rel="noopener noreferrer" class="mono-profile-row">
+                        <span class="mono-profile-row-left">
+                            <span class="dot dot-yt"></span>
+                            <span class="mono-profile-row-name">YouTube</span>
+                            <span class="mono-profile-row-sub">@le_M_int</span>
+                        </span>
+                        <span class="mono-profile-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a href="https://piapro.jp/Lemintp" target="_blank" rel="noopener noreferrer" class="mono-profile-row">
+                        <span class="mono-profile-row-left">
+                            <span class="dot dot-piapro"></span>
+                            <span class="mono-profile-row-name">piapro</span>
+                            <span class="mono-profile-row-sub">Lemintp</span>
+                        </span>
+                        <span class="mono-profile-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a href="https://drive.google.com/drive/folders/10OUgz1UeEsZzzGrgGAmss7dl6GxdIE2n" target="_blank" rel="noopener noreferrer" class="mono-profile-row">
+                        <span class="mono-profile-row-left">
+                            <span class="dot dot-drive"></span>
+                            <span class="mono-profile-row-name">Sound Library</span>
+                            <span class="mono-profile-row-sub">Google Drive</span>
+                        </span>
+                        <span class="mono-profile-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mono-footer">
+        <span>© Lemint</span>
+    </footer>
+
+    <div class="modal-backdrop" id="lyrics-modal" role="dialog" aria-modal="true" aria-labelledby="modal-song-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <img id="modal-thumb" alt="" class="modal-thumb" width="104" height="59" decoding="async">
+                <div class="modal-title-group">
+                    <h3 class="modal-song-title" id="modal-song-title"></h3>
+                    <p class="modal-song-meta" id="modal-song-meta"></p>
+                </div>
+                <button type="button" class="modal-close" id="modal-close-btn" aria-label="閉じる">×</button>
+            </div>
+
+            <div class="modal-body">
+                <p class="lyrics-text" id="modal-lyrics-text"></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="copy-lyrics-btn" id="copy-lyrics-btn">歌詞をコピー</button>
+                <div class="mono-platform-list" id="modal-platform-links"></div>
+            </div>
         </div>
     </div>
 
@@ -439,9 +1075,9 @@
                 vocal: "初音ミク",
                 lyricsFile: "lyrics/0001.txt",
                 thumb: "thumbnails/0001.webp",
-                niconico: "https://nico.ms/sm39588347", 
-                youtube: "https://youtu.be/ByEmixKxvMw", 
-                piapro: "https://piapro.jp/t/54qq" 
+                niconico: "https://nico.ms/sm39588347",
+                youtube: "https://youtu.be/ByEmixKxvMw",
+                piapro: "https://piapro.jp/t/54qq"
             },
             {
                 title: "Green Planet",
@@ -620,157 +1256,351 @@
             }
         ];
 
-        // ==============================
-        // ページ切り替え処理
-        // ==============================
-        function switchTab(targetId) {
-            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById('page-' + targetId).classList.add('active');
-            document.getElementById('tab-' + targetId).classList.add('active');
+        const state = {
+            vocalFilter: "All",
+            searchQuery: "",
+            sortOrder: "newest",
+            lastTriggerEl: null
+        };
 
-            if (targetId === 'songs') {
-                sortAndRenderSongs();
-            }
+        const lyricsCache = new Map();
+        let lyricsRequestSeq = 0;
+
+        function splitVocals(vocalStr) {
+            if (!vocalStr) return [];
+            return vocalStr.split(/[,、]/).map(s => s.trim()).filter(Boolean);
         }
 
-        // ==============================
-        // カードの初期高さを揃える処理
-        // ==============================
-        function adjustCardHeights() {
-            const cards = document.querySelectorAll('.song-card');
-            if (cards.length === 0) return;
-
-            const detailsElements = document.querySelectorAll('.song-lyrics-details');
-            const openStates = [];
-            detailsElements.forEach((details, index) => {
-                openStates[index] = details.open;
-                details.open = false;
-            });
-
-            cards.forEach(card => {
-                card.style.minHeight = 'auto';
-            });
-
-            let maxHeight = 0;
-            cards.forEach(card => {
-                const h = card.offsetHeight;
-                if (h > maxHeight) {
-                    maxHeight = h;
-                }
-            });
-
-            cards.forEach(card => {
-                card.style.minHeight = maxHeight + 'px';
-            });
-
-            detailsElements.forEach((details, index) => {
-                if (openStates[index]) {
-                    details.open = true;
-                }
-            });
+        function parseDateValue(dateStr) {
+            return new Date(dateStr.replace(/\./g, "/")).getTime();
         }
 
-        window.addEventListener('resize', () => {
-            if (document.getElementById('page-songs').classList.contains('active')) {
-                adjustCardHeights();
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function buildPlatformLinksHtml(song) {
+            const out = [];
+            if (song.niconico) {
+                out.push(`<a href="${escapeHtml(song.niconico)}" target="_blank" rel="noopener noreferrer" class="mono-platform-link"><span class="dot dot-nico"></span>niconico</a>`);
             }
-        });
+            if (song.youtube) {
+                out.push(`<a href="${escapeHtml(song.youtube)}" target="_blank" rel="noopener noreferrer" class="mono-platform-link"><span class="dot dot-yt"></span>YouTube</a>`);
+            }
+            if (song.piapro) {
+                out.push(`<a href="${escapeHtml(song.piapro)}" target="_blank" rel="noopener noreferrer" class="mono-platform-link"><span class="dot dot-piapro"></span>piapro</a>`);
+            }
+            return out.join("");
+        }
 
-        // ==============================
-        // 楽曲リストの並べ替えと描画処理
-        // ==============================
-        function sortAndRenderSongs() {
-            const sortOrder = document.getElementById('sort-select').value;
-            const container = document.getElementById('song-list-container');
-            container.innerHTML = ''; 
+        function getVocalCategories() {
+            const counts = new Map();
+            let instrumentalCount = 0;
 
-            const sortedSongs = [...songsData].sort((a, b) => {
-                // ドット区切り(.)を一時的にスラッシュ(/)に置換して日付を比較（Safari等のエラー防止対策）
-                const dateA = new Date(a.date.replace(/\./g, '/'));
-                const dateB = new Date(b.date.replace(/\./g, '/'));
-                if (sortOrder === 'newest') {
-                    return dateB - dateA;
+            songsData.forEach(song => {
+                const vocals = splitVocals(song.vocal);
+                if (vocals.length === 0) {
+                    instrumentalCount += 1;
                 } else {
-                    return dateA - dateB;
+                    vocals.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
                 }
             });
 
-            sortedSongs.forEach(song => {
-                const card = document.createElement('div');
-                card.className = 'song-card';
+            const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+            const categories = ["All", ...sorted.map(([name]) => name)];
+            if (instrumentalCount > 0) categories.push("Instrumental");
+            return categories;
+        }
 
-                let linksHTML = '';
-                if (song.niconico) linksHTML += `<a href="${song.niconico}" target="_blank" class="link-nico">niconico</a>`;
-                if (song.youtube) linksHTML += `<a href="${song.youtube}" target="_blank" class="link-yt">YouTube</a>`;
-                if (song.piapro) linksHTML += `<a href="${song.piapro}" target="_blank" class="link-piapro">piapro</a>`;
+        function renderLatestTheater() {
+            const latest = [...songsData].sort((a, b) => parseDateValue(b.date) - parseDateValue(a.date))[0];
+            if (!latest) return;
 
-                let lyricsHTML = '';
-                if (song.lyricsFile) {
-                    lyricsHTML = `
-                        <details class="song-lyrics-details">
-                            <summary>歌詞を表示</summary>
-                            <div class="song-lyrics-content">読み込み中...</div>
-                        </details>
-                    `;
+            const vocalLabel = latest.vocal || "Instrumental";
+
+            const theater = document.getElementById("mono-theater");
+            theater.innerHTML = `
+                <div class="mono-theater-frame">
+                    <img src="${escapeHtml(latest.thumb)}" alt="${escapeHtml(latest.title)}" width="1280" height="720" decoding="async">
+                </div>
+                <div class="mono-theater-bar">
+                    <div>
+                        <p class="mono-theater-label">Latest release</p>
+                        <h2 class="mono-theater-title">${escapeHtml(latest.title)}</h2>
+                        <p class="mono-theater-date">${escapeHtml(latest.date)}</p>
+                        <p class="mono-theater-vocal">${escapeHtml(vocalLabel)}</p>
+                        ${latest.credit ? `<p class="mono-theater-credit">${escapeHtml(latest.credit)}</p>` : ""}
+                    </div>
+                    <div class="mono-theater-actions">
+                        <div class="mono-platform-list">
+                            ${buildPlatformLinksHtml(latest)}
+                        </div>
+                        ${latest.lyricsFile ? `<button type="button" class="mono-btn-crimson" id="latest-lyrics-btn">歌詞を表示</button>` : ""}
+                    </div>
+                </div>
+            `;
+
+            const btn = document.getElementById("latest-lyrics-btn");
+            if (btn) {
+                btn.addEventListener("click", () => openLyricsModal(latest, btn));
+            }
+        }
+
+        function buildVocalTabs() {
+            const container = document.getElementById("vocal-tabs");
+            const categories = getVocalCategories();
+            container.innerHTML = "";
+
+            categories.forEach(cat => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "mono-tab";
+                btn.setAttribute("role", "tab");
+                btn.setAttribute("aria-selected", cat === state.vocalFilter ? "true" : "false");
+                btn.textContent = cat;
+                btn.addEventListener("click", () => {
+                    state.vocalFilter = cat;
+                    buildVocalTabs();
+                    renderSongs();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSongs() {
+            const grid = document.getElementById("song-grid");
+            const countEl = document.getElementById("songs-count");
+            const query = state.searchQuery.trim().toLowerCase();
+
+            const filtered = songsData.filter(song => {
+                const vocals = splitVocals(song.vocal);
+                if (state.vocalFilter === "Instrumental") {
+                    if (vocals.length > 0) return false;
+                } else if (state.vocalFilter !== "All") {
+                    if (!vocals.includes(state.vocalFilter)) return false;
                 }
+
+                if (query) {
+                    const hay = `${song.title} ${song.vocal || "Instrumental"} ${song.credit || ""}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                const da = parseDateValue(a.date);
+                const db = parseDateValue(b.date);
+                return state.sortOrder === "newest" ? db - da : da - db;
+            });
+
+            countEl.textContent = filtered.length === songsData.length
+                ? `${songsData.length} works`
+                : `${filtered.length} / ${songsData.length} works`;
+
+            grid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "empty-box";
+                empty.innerHTML = `
+                    <p style="margin:0;">条件に一致する楽曲が見つかりませんでした。</p>
+                    <button type="button" class="empty-reset-btn" id="reset-filters-btn">絞り込みをリセット</button>
+                `;
+                grid.appendChild(empty);
+                document.getElementById("reset-filters-btn").addEventListener("click", () => {
+                    state.vocalFilter = "All";
+                    state.searchQuery = "";
+                    document.getElementById("search-input").value = "";
+                    buildVocalTabs();
+                    renderSongs();
+                });
+                return;
+            }
+
+            filtered.forEach(song => {
+                const card = document.createElement("article");
+                card.className = "mono-card";
+
+                const vocalLabel = song.vocal || "Instrumental";
 
                 card.innerHTML = `
-                    <div class="song-thumb">
-                        <img src="${song.thumb}" alt="${song.title} thumbnail" width="1280" height="720" loading="lazy" decoding="async">
+                    <div class="mono-card-thumb">
+                        <img src="${escapeHtml(song.thumb)}" alt="${escapeHtml(song.title)}" width="1280" height="720" loading="lazy" decoding="async">
                     </div>
-                    <div class="song-info">
-                        <h3 class="song-title">${song.title}</h3>
-                        
-                        <table class="song-details">
-                            <tbody>
-                                <tr>
-                                    <th>Released</th>
-                                    <td>${song.date}</td>
-                                </tr>
-                                ${song.vocal ? `<tr><th>Vocal</th><td>${song.vocal}</td></tr>` : ''}
-                                ${song.credit ? `<tr><th>Credit</th><td>${song.credit}</td></tr>` : ''}
-                            </tbody>
-                        </table>
-                        
-                        ${lyricsHTML}
-                        
-                        <div class="song-links">
-                            ${linksHTML}
+                    <div class="mono-card-body">
+                        <div class="mono-card-meta-block">
+                            <h3 class="mono-card-title">${escapeHtml(song.title)}</h3>
+                            <p class="mono-card-date">${escapeHtml(song.date)}</p>
+                            <p class="mono-card-vocal">${escapeHtml(vocalLabel)}</p>
+                            ${song.credit ? `<p class="mono-card-credit">${escapeHtml(song.credit)}</p>` : ""}
+                        </div>
+                        <div class="mono-card-footer">
+                            <div class="mono-platform-list">
+                                ${buildPlatformLinksHtml(song)}
+                            </div>
+                            ${song.lyricsFile ? `<button type="button" class="mono-lyrics-btn">歌詞を表示</button>` : ""}
                         </div>
                     </div>
                 `;
-                
-                container.appendChild(card);
 
                 if (song.lyricsFile) {
-                    const contentDiv = card.querySelector('.song-lyrics-content');
-                    fetch(song.lyricsFile)
-                        .then(response => {
-                            if (!response.ok) {
-                                throw new Error('Network response was not ok');
-                            }
-                            return response.text();
-                        })
-                        .then(text => {
-                            if (contentDiv) contentDiv.textContent = text;
-                        })
-                        .catch(err => {
-                            if (contentDiv) {
-                                contentDiv.innerHTML = '<span style="color:red; font-size:0.8rem;">※ローカル環境のためテキストを読み込めません。サーバー環境でご確認ください。</span>';
-                            }
-                        });
+                    const btn = card.querySelector(".mono-lyrics-btn");
+                    btn.addEventListener("click", () => openLyricsModal(song, btn));
                 }
-            });
 
-            requestAnimationFrame(() => {
-                adjustCardHeights();
+                grid.appendChild(card);
             });
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            sortAndRenderSongs();
+        function openLyricsModal(song, triggerEl) {
+            state.lastTriggerEl = triggerEl || document.activeElement;
+            const modal = document.getElementById("lyrics-modal");
+            const thumb = document.getElementById("modal-thumb");
+            const title = document.getElementById("modal-song-title");
+            const meta = document.getElementById("modal-song-meta");
+            const lyricsText = document.getElementById("modal-lyrics-text");
+            const links = document.getElementById("modal-platform-links");
+            const copyBtn = document.getElementById("copy-lyrics-btn");
+
+            thumb.src = song.thumb;
+            thumb.alt = song.title;
+            title.textContent = song.title;
+
+            const parts = [song.date, song.vocal || "Instrumental"];
+            if (song.credit) parts.push(song.credit);
+            meta.textContent = parts.join("\n");
+
+            links.innerHTML = buildPlatformLinksHtml(song);
+            copyBtn.textContent = "歌詞をコピー";
+
+            document.body.classList.add("modal-open");
+            modal.classList.add("open");
+            document.getElementById("modal-close-btn").focus();
+
+            if (!song.lyricsFile) {
+                lyricsText.textContent = "歌詞データがありません。";
+                copyBtn.disabled = true;
+                return;
+            }
+
+            if (lyricsCache.has(song.lyricsFile)) {
+                lyricsText.textContent = lyricsCache.get(song.lyricsFile);
+                copyBtn.disabled = false;
+                return;
+            }
+
+            const reqId = ++lyricsRequestSeq;
+            lyricsText.textContent = "読み込み中...";
+            copyBtn.disabled = true;
+
+            fetch(song.lyricsFile)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    return response.text();
+                })
+                .then(text => {
+                    const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n+$/, "");
+                    lyricsCache.set(song.lyricsFile, normalized);
+                    if (reqId === lyricsRequestSeq && modal.classList.contains("open")) {
+                        lyricsText.textContent = normalized;
+                        copyBtn.disabled = false;
+                    }
+                })
+                .catch(() => {
+                    if (reqId === lyricsRequestSeq && modal.classList.contains("open")) {
+                        lyricsText.innerHTML = '<span class="lyrics-error">※ローカル環境のためテキストを読み込めません。サーバー環境でご確認ください。</span>';
+                        copyBtn.disabled = true;
+                    }
+                });
+        }
+
+        function closeLyricsModal() {
+            const modal = document.getElementById("lyrics-modal");
+            if (!modal.classList.contains("open")) return;
+            lyricsRequestSeq += 1;
+            modal.classList.remove("open");
+            document.body.classList.remove("modal-open");
+            if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === "function") {
+                state.lastTriggerEl.focus();
+            }
+        }
+
+        function setupStickyHeader() {
+            const heroHeader = document.getElementById("hero-header");
+            const stickyHeader = document.getElementById("sticky-header");
+
+            function syncStickyState() {
+                const rect = heroHeader.getBoundingClientRect();
+                const shouldShow = rect.bottom <= 0;
+                stickyHeader.classList.toggle("visible", shouldShow);
+                stickyHeader.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+            }
+
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver(
+                    () => syncStickyState(),
+                    { threshold: 0 }
+                );
+                observer.observe(heroHeader);
+            }
+            window.addEventListener("scroll", syncStickyState, { passive: true });
+            syncStickyState();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderLatestTheater();
+            buildVocalTabs();
+            renderSongs();
+            setupStickyHeader();
+
+            document.getElementById("search-input").addEventListener("input", (e) => {
+                state.searchQuery = e.target.value;
+                renderSongs();
+            });
+
+            document.getElementById("sort-select").addEventListener("change", (e) => {
+                state.sortOrder = e.target.value;
+                renderSongs();
+            });
+
+            const modal = document.getElementById("lyrics-modal");
+            document.getElementById("modal-close-btn").addEventListener("click", closeLyricsModal);
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) closeLyricsModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeLyricsModal();
+            });
+
+            document.getElementById("copy-lyrics-btn").addEventListener("click", async () => {
+                const btn = document.getElementById("copy-lyrics-btn");
+                if (btn.disabled) return;
+                const text = document.getElementById("modal-lyrics-text").textContent;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        const ta = document.createElement("textarea");
+                        ta.value = text;
+                        ta.style.position = "fixed";
+                        ta.style.opacity = "0";
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand("copy");
+                        document.body.removeChild(ta);
+                    }
+                    btn.textContent = "コピーしました";
+                    setTimeout(() => { btn.textContent = "歌詞をコピー"; }, 1800);
+                } catch {
+                    btn.textContent = "選択してコピーしてください";
+                    setTimeout(() => { btn.textContent = "歌詞をコピー"; }, 2200);
+                }
+            });
         });
     </script>
 </body>
